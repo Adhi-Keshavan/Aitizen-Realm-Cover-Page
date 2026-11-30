@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { mesh, metal, disk, hoop, TAU, signalPath, bake } from './atelier.js'
-import { pavilion, palette } from './settlement.js'
+import { pavilion, palette, tree } from './settlement.js'
 
 // Both sculptures face local +Z. The nose is at 55% of the marble bust's
 // height and 52% of the automaton's. Match that landmark with uniform scaling.
@@ -86,12 +86,26 @@ export function createTwoPerspectives(load = loadCoverBust) {
   let retired = false
   const distantTown = new THREE.Group()
   const townPalette = palette()
-  disk(distantTown, 1.20, 0.08, townPalette.dark, -0.04)
-  for (let i = 0; i < 8; i++) {
-    const building = pavilion(0.29 + (i % 3) * 0.15, i, townPalette)
-    building.scale.setScalar(0.59)
-    building.position.set(Math.sin(i * TAU / 8) * 0.86, 0, Math.cos(i * TAU / 8) * 0.60)
+  const cityRadius = 2.05
+  disk(distantTown, cityRadius, 0.10, townPalette.dark, -0.04)
+  disk(distantTown, cityRadius - 0.06, 0.025, townPalette.stone, 0.022)
+  for (const radius of [1.25, 1.72, 1.94]) {
+    const road = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.014, 5, 96), townPalette.gold)
+    road.rotation.x = Math.PI / 2
+    road.position.y = 0.045
+    distantTown.add(road)
+  }
+  for (let i = 0; i < 14; i++) {
+    const angle = i * TAU / 14
+    const radius = i % 3 === 0 ? 1.48 : 1.76
+    const height = 0.38 + (i % 4) * 0.115
+    const building = pavilion(height, i, townPalette)
+    building.scale.setScalar(0.72)
+    building.position.set(Math.sin(angle) * radius, 0.04, Math.cos(angle) * radius * 0.67)
     distantTown.add(building)
+    const parkX = Math.sin(angle + 0.16) * (radius - 0.26)
+    const parkZ = Math.cos(angle + 0.16) * (radius - 0.26) * 0.67
+    tree(distantTown, parkX, 0.04, parkZ, 0.78 + (i % 3) * 0.13, townPalette)
   }
   bake(distantTown)
   distantTown.position.set(0, -1.22, -3)
@@ -151,12 +165,12 @@ export function createTwoPerspectives(load = loadCoverBust) {
   }))
   return {
     group, ready, camera: { position: [0.16, 0.22, 8.55], target: [0.16, -0.06, 0] },
-    update(time, progress, burst) {
+    update(time, progress, burst, dragRotation = 0) {
       const distance = 0.48 + burst * 0.21
       mounts.forEach((mount, i) => {
         const pose = PORTRAITS[i]
         mount.position.x = pose.x + Math.sign(pose.x) * burst * 0.21
-        mount.rotation.y = pose.yaw + Math.sign(pose.x) * (progress * 0.10 + Math.sin(time * 0.22) * 0.012)
+        mount.rotation.y = pose.yaw + dragRotation + Math.sign(pose.x) * (progress * 0.10 + Math.sin(time * 0.22) * 0.012)
       })
       waves.forEach((wave, i) => {
         const points = wave.geometry.attributes.position

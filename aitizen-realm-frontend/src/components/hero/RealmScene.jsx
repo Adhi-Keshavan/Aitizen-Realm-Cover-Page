@@ -4,7 +4,13 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { createTwoPerspectives } from './models/TwoPerspectives.js'
 import { createGalaxyRibbon } from './models/GalaxyRibbon.js'
 import { randomSource } from './models/atelier.js'
+import { SCENE_TRANSITION_END, SCENE_TRANSITION_START } from './chapters'
 const builders = [createTwoPerspectives, createGalaxyRibbon]
+
+function smoothRange(value, start, end) {
+  const t = THREE.MathUtils.clamp((value - start) / (end - start), 0, 1)
+  return t * t * (3 - 2 * t)
+}
 
 function studioEnvironment(renderer) {
   const room = new RoomEnvironment()
@@ -28,13 +34,15 @@ function releaseScene(scene) {
   materials.forEach(item => item.dispose())
 }
 
-export default function RealmScene({ progressRef, redrawRef, motion, dispersed }) {
+export default function RealmScene({ progressRef, redrawRef, motion, dispersed, intro, hideOpeningModel, openingModelRestored }) {
   const canvasRef = useRef(null)
-  const controls = useRef({ motion, dispersed })
+  const controls = useRef({ motion, dispersed, intro, hideOpeningModel, openingModelRestored })
+  const introStartedAt = useRef(0)
   useEffect(() => {
-    controls.current = { motion, dispersed }
+    controls.current = { motion, dispersed, intro, hideOpeningModel, openingModelRestored }
+    if (intro) introStartedAt.current = performance.now()
     redrawRef.current?.()
-  }, [motion, dispersed, redrawRef])
+  }, [motion, dispersed, intro, hideOpeningModel, openingModelRestored, redrawRef])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -77,8 +85,10 @@ export default function RealmScene({ progressRef, redrawRef, motion, dispersed }
     const pointer = new THREE.Vector2()
     const easedPointer = new THREE.Vector2()
     const eye = new THREE.Vector3(), target = new THREE.Vector3()
+    const openingEye = new THREE.Vector3(), ribbonEye = new THREE.Vector3()
+    const openingTarget = new THREE.Vector3(), ribbonTarget = new THREE.Vector3()
     let frame = 0, visible = true, lost = false, retired = false
-    let lastTime = 0, elapsed = 0, active = -1, burst = 0, held = false, fadeStart = 0
+    let lastTime = 0, elapsed = 0, burst = 0, held = false, dragRotation = 0, dragging = false, lastPointerX = 0
     const request = () => {
       if (!frame && visible && !lost && !retired && !document.hidden) frame = requestAnimationFrame(draw)
     }
@@ -89,37 +99,66 @@ export default function RealmScene({ progressRef, redrawRef, motion, dispersed }
       lastTime = now
       const { motion: moving, dispersed: spread } = controls.current
       if (moving) elapsed += dt
+      const introProgress = moving && controls.current.intro
+        ? Math.min(1, Math.max(0, (now - introStartedAt.current) / 1800))
+        : 1
+      const introPullback = 0.22 * Math.pow(1 - introProgress, 3)
       const progress = progressRef.current
-      const index = progress < 0.25 ? 0 : 1
-      if (index !== active) {
-        if (chapters.has(active)) chapters.get(active).group.visible = false
-        if (!chapters.has(index)) {
-          const chapter = builders[index]()
-          scene.add(chapter.group)
-          chapters.set(index, chapter)
-          chapter.ready?.then(request)
-        }
-        chapters.get(index).group.visible = true
-        fadeStart = active === -1 ? -1000 : now
-        active = index
-      }
-      const chapter = chapters.get(active)
-      const local = index === 0 ? progress * 4 : (progress - 0.25) / 0.75
+      const introActive = controls.current.intro
+      const afterIntro = controls.current.hideOpeningModel && !introActive
+      const transitionProgress = afterIntro ? smoothRange(progress, SCENE_TRANSITION_START, SCENE_TRANSITION_END) : 0
+      const openingReturnProgress = afterIntro && controls.current.openingModelRestored
+        ? 1 - smoothRange(progress, 0, SCENE_TRANSITION_START)
+        : 0
+      const wantedScenes = afterIntro && progress > SCENE_TRANSITION_START ? [0, 1] : [0]
+      wantedScenes.forEach(index => {
+        if (chapters.has(index)) return
+        const chapter = builders[index]()
+        scene.add(chapter.group)
+        chapters.set(index, chapter)
+        chapter.ready?.then(request)
+      })
       const easing = moving ? 1 - Math.exp(-15 * dt) : 1
       burst = THREE.MathUtils.lerp(burst, held || spread ? 1 : 0, easing)
       easedPointer.lerp(pointer, easing)
-      chapter.update(elapsed, local, burst)
-      target.fromArray(chapter.camera.target)
-      eye.fromArray(chapter.camera.position).sub(target)
-      const fit = Math.max(1, (index === 1 ? 1.34 : 1.18) / camera.aspect)
-      eye.multiplyScalar(fit * (1 + (moving ? (0.5 - local) * 0.032 : 0)))
+
+      chapters.forEach((chapter, index) => {
+        chapter.group.visible = index === 0
+          ? introActive || openingReturnProgress > 0.001
+          : afterIntro && progress > SCENE_TRANSITION_START
+        if (!chapter.group.visible) return
+        const local = index === 0
+          ? THREE.MathUtils.clamp(progress * 4, 0, 1)
+          : THREE.MathUtils.clamp((progress - SCENE_TRANSITION_START) / (1 - SCENE_TRANSITION_START), 0, 1)
+        chapter.update(elapsed, local, burst, dragRotation)
+      })
+
+      const opening = chapters.get(0)
+      const ribbon = chapters.get(1)
+      const cameraBlend = transitionProgress
+      const from = opening || ribbon
+      const to = ribbon || from
+      openingTarget.fromArray(from.camera.target)
+      ribbonTarget.fromArray(to.camera.target)
+      openingEye.fromArray(from.camera.position).sub(openingTarget)
+      ribbonEye.fromArray(to.camera.position).sub(ribbonTarget)
+      target.lerpVectors(openingTarget, ribbonTarget, cameraBlend)
+      eye.lerpVectors(openingEye, ribbonEye, cameraBlend)
+      const fit = THREE.MathUtils.lerp(1.18, 1.34, cameraBlend)
+      const dolly = afterIntro ? 0.045 * Math.sin(Math.PI * cameraBlend) : 0
+      eye.multiplyScalar(Math.max(1, fit / camera.aspect) * (1 + introPullback + dolly + (moving ? (0.5 - progress) * 0.032 : 0)))
       camera.position.copy(target).add(eye)
       if (moving) {
         camera.position.x += easedPointer.x * 0.10
         camera.position.y += easedPointer.y * 0.055
       }
       camera.lookAt(target)
-      canvas.style.opacity = String(moving ? 0.55 + 0.45 * Math.min(1, (now - fadeStart) / 200) : 1)
+      const canvasReveal = introActive
+        ? 1
+        : controls.current.openingModelRestored
+          ? openingReturnProgress
+          : transitionProgress
+      canvas.style.opacity = String(canvasReveal)
       renderer.render(scene, camera)
       if (moving) request()
     }
@@ -142,9 +181,13 @@ export default function RealmScene({ progressRef, redrawRef, motion, dispersed }
     const move = event => {
       const bounds = canvas.getBoundingClientRect()
       pointer.set((event.clientX - bounds.left) / bounds.width - 0.5, 0.5 - (event.clientY - bounds.top) / bounds.height)
+      if (dragging) {
+        dragRotation += (event.clientX - lastPointerX) * 0.006
+        lastPointerX = event.clientX
+      }
     }
-    const press = event => { held = event.pointerType === 'mouse' && event.button === 0; request() }
-    const release = () => { held = false; request() }
+    const press = event => { held = event.button === 0; dragging = true; lastPointerX = event.clientX; canvas.setPointerCapture?.(event.pointerId); request() }
+    const release = () => { held = false; dragging = false; request() }
     const leave = () => { pointer.set(0, 0); release() }
     const contextLost = event => { event.preventDefault(); lost = true }
     const contextRestored = () => {

@@ -1,0 +1,398 @@
+.realm-loader {
+  --loader-paper: #f4eddb;
+  --loader-gold: #cbb17e;
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 100svh;
+  overflow: hidden;
+  padding: clamp(22px, 4.2vw, 58px) clamp(24px, 6.4vw, 104px) 25px;
+  color: var(--loader-paper);
+  background:
+    radial-gradient(ellipse at 68% 48%, #24251e 0%, #11130f 34%, #080908 74%),
+    #080908;
+  font-family: Georgia, 'Times New Roman', serif;
+  animation: realm-loader-appear 0.6s ease-out both;
+}
+
+.realm-loader__topline,
+.realm-loader__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+}
+
+.realm-loader__wordmark {
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+}
+
+.realm-loader__wordmark i {
+  color: var(--loader-gold);
+  font-style: normal;
+}
+
+.realm-loader__edition,
+.realm-loader__footer {
+  color: #aaa99d;
+}
+
+.realm-loader__content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 0.75fr);
+  align-items: center;
+  width: min(1120px, 100%);
+  margin: 0 auto;
+}
+
+.realm-loader__visual {
+  display: grid;
+  place-items: center;
+  min-height: min(65vh, 590px);
+}
+
+.realm-loader__signal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(220px, 31vw, 420px);
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, #cbb17e0a 0 25%, transparent 66%);
+  color: var(--loader-gold);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.realm-loader__signal:focus-visible {
+  outline: 1px solid var(--loader-gold);
+  outline-offset: 9px;
+}
+
+.realm-loader__orbit {
+  position: absolute;
+  inset: 8%;
+  border: 1px solid #cbb17e38;
+  border-radius: 50%;
+  transition: border-color 0.5s, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.realm-loader__orbit--outer {
+  transform: rotate(-24deg) scaleY(0.48);
+  animation: realm-orbit 11s linear infinite;
+}
+
+.realm-loader__orbit--inner {
+  inset: 20%;
+  border-color: #cbb17e54;
+  transform: rotate(38deg) scaleY(0.54);
+  animation: realm-orbit-reverse 8s linear infinite;
+}
+
+.realm-loader__orbit::after {
+  position: absolute;
+  top: 50%;
+  left: -4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #e2c98e;
+  box-shadow: 0 0 15px #e2c98eaa;
+  content: '';
+}
+
+.realm-loader__core {
+  width: 22%;
+  aspect-ratio: 1;
+  border: 1px solid #e6d5aa80;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 34%, #f5e1b5, #9e8557 24%, #342e22 60%, #11120f 78%);
+  box-shadow: 0 0 34px #cfb3752b, inset -12px -10px 24px #060706;
+  transition: transform 0.6s, box-shadow 0.6s;
+}
+
+.realm-loader__signal:hover .realm-loader__core,
+.realm-loader__signal--aligned .realm-loader__core {
+  transform: scale(1.12);
+  box-shadow: 0 0 55px #cfb37566, inset -12px -10px 24px #060706;
+}
+
+.realm-loader__signal--aligned .realm-loader__orbit {
+  border-color: #dfc58a91;
+}
+
+.realm-loader__signal--aligned .realm-loader__orbit--outer {
+  transform: rotate(0) scaleY(0.48);
+}
+
+.realm-loader__signal--aligned .realm-loader__orbit--inner {
+  transform: rotate(0) scaleY(0.54);
+}
+
+.realm-loader__signal-label {
+  position: absolute;
+  bottom: -3%;
+  color: #aaa99d;
+  font: 9px var(--mono);
+  letter-spacing: 0.16em;
+}
+
+.realm-loader__intro {
+  max-width: 470px;
+  padding: 20px 0;
+}
+
+.realm-loader__eyebrow {
+  margin: 0 0 20px;
+  color: var(--loader-gold);
+  font: 10px/1.5 var(--mono);
+  letter-spacing: 0.14em;
+}
+
+.realm-loader h1 {
+  margin: 0;
+  color: var(--loader-paper);
+  font-size: clamp(44px, 5.2vw, 76px);
+  font-weight: 400;
+  letter-spacing: -0.055em;
+  line-height: 0.98;
+  text-transform: uppercase;
+}
+
+.realm-loader__description {
+  max-width: 37ch;
+  margin: 22px 0 34px;
+  color: #c7c4b8;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.realm-loader__status {
+  border-top: 1px solid #cbb17e45;
+  padding-top: 15px;
+}
+
+.realm-loader__status-heading {
+  display: flex;
+  justify-content: space-between;
+  color: #d7d0c0;
+  font: 9px var(--mono);
+  letter-spacing: 0.13em;
+}
+
+.realm-loader__status-heading span:last-child {
+  color: var(--loader-gold);
+}
+
+.realm-loader__track {
+  height: 2px;
+  margin-top: 12px;
+  overflow: hidden;
+  background: #cbb17e24;
+}
+
+.realm-loader__track span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: left;
+  background: var(--loader-gold);
+  box-shadow: 0 0 11px #cbb17e99;
+}
+
+.realm-loader__stages {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 13px 0 0;
+  padding: 0;
+  color: #72736d;
+  font: 9px/1.5 var(--mono);
+  list-style: none;
+}
+
+.realm-loader__stages li {
+  display: grid;
+  gap: 5px;
+}
+
+.realm-loader__stages li span {
+  color: #77776d;
+  font-size: 8px;
+}
+
+.realm-loader__stages li.is-active,
+.realm-loader__stages li.is-complete,
+.realm-loader__stages li.is-active span,
+.realm-loader__stages li.is-complete span {
+  color: var(--loader-gold);
+}
+
+.realm-loader__actions {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-top: 25px;
+}
+
+.realm-loader__enter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 27px;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 1px solid var(--loader-gold);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--loader-paper);
+  font: 10px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: background 0.2s, color 0.2s, opacity 0.2s;
+}
+
+.realm-loader__enter:hover:not(:disabled) {
+  background: var(--loader-gold);
+  color: #10110e;
+}
+
+.realm-loader__enter:disabled {
+  cursor: wait;
+  opacity: 0.58;
+}
+
+.realm-loader__enter:focus-visible,
+.realm-loader__skip:focus-visible {
+  outline: 2px solid var(--loader-gold);
+  outline-offset: 4px;
+}
+
+.realm-loader__enter span {
+  font-size: 16px;
+}
+
+.realm-loader__skip {
+  border: 0;
+  background: none;
+  color: #aaa99d;
+  font: 9px var(--mono);
+  letter-spacing: 0.08em;
+  text-decoration: underline;
+  text-decoration-color: #aaa99d66;
+  text-underline-offset: 4px;
+}
+
+.realm-loader__skip:hover {
+  color: var(--loader-paper);
+}
+
+.realm-loader__footer b {
+  color: var(--loader-gold);
+  font-weight: 400;
+}
+
+@keyframes realm-orbit {
+  to { rotate: 360deg; }
+}
+
+@keyframes realm-orbit-reverse {
+  to { rotate: -360deg; }
+}
+
+@keyframes realm-loader-appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 760px) {
+  .realm-loader {
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 22px 7vw 18px;
+  }
+
+  .realm-loader__edition,
+  .realm-loader__footer {
+    font-size: 8px;
+  }
+
+  .realm-loader__content {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(180px, 33svh) auto;
+    align-content: center;
+    gap: 0;
+    padding: 12px 0;
+  }
+
+  .realm-loader__visual {
+    min-height: 0;
+  }
+
+  .realm-loader__signal {
+    width: clamp(170px, 38svh, 290px);
+  }
+
+  .realm-loader__intro {
+    width: min(100%, 500px);
+    margin: 0 auto;
+  }
+
+  .realm-loader__eyebrow {
+    margin-bottom: 12px;
+    font-size: 9px;
+  }
+
+  .realm-loader h1 {
+    font-size: clamp(38px, 10vw, 58px);
+  }
+
+  .realm-loader__description {
+    margin: 13px 0 22px;
+    font-size: 14px;
+  }
+
+  .realm-loader__stages {
+    font-size: 8px;
+  }
+}
+
+@media (max-height: 650px) and (min-width: 761px) {
+  .realm-loader {
+    padding-top: 18px;
+    padding-bottom: 14px;
+  }
+
+  .realm-loader__visual {
+    min-height: 0;
+  }
+
+  .realm-loader__signal {
+    width: min(30vw, 40vh);
+  }
+
+  .realm-loader__description {
+    margin: 14px 0 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .realm-loader,
+  .realm-loader *,
+  .realm-loader *::before,
+  .realm-loader *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

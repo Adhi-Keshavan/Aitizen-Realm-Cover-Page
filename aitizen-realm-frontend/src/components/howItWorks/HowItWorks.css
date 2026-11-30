@@ -75,12 +75,6 @@
   transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.node-icon {
-  font-size: 1.3rem;
-  line-height: 1;
-  transition: transform 0.3s ease;
-}
-
 .node-num {
   font-family: var(--mono);
   font-size: 0.62rem;
@@ -296,5 +290,92 @@
 @media (max-width: 560px) {
   .pipeline-nodes {
     grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.app-shell .hiw-section .pipeline-node {
+  gap: 12px;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.app-shell .hiw-section .pipeline-node:hover {
+  transform: translateY(-3px);
+}
+
+.app-shell .hiw-section .node-circle {
+  width: 62px;
+  height: 62px;
+  border-width: 1px;
+  gap: 0;
+  transition: background-color 0.3s, border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+}
+
+.app-shell .hiw-section .pipeline-track {
+  top: 31px;
+}
+
+.app-shell .hiw-section .pipeline-node:hover .node-circle {
+  border-color: var(--section-gold);
+}
+
+.app-shell .hiw-section .pipeline-node.current .node-circle {
+  transform: scale(1.06);
+  box-shadow: 0 0 0 5px #c9ac7719;
+}
+
+.app-shell .hiw-section .node-num {
+  color: #aaa99d;
+  font: 11px var(--mono);
+  letter-spacing: 0.12em;
+  transition: color 0.3s;
+}
+
+.app-shell .hiw-section .pipeline-node.current .node-num,
+.app-shell .hiw-section .pipeline-node.past .node-num {
+  color: var(--section-gold);
+}
+
+.app-shell .hiw-section .node-label {
+  transition: color 0.3s;
+}
+
+.app-shell .hiw-section .showcase-stage,
+.app-shell .hiw-section .telemetry-box {
+  animation: hiw-stage-change 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes hiw-stage-change {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .hiw-section .pipeline-node,
+  .app-shell .hiw-section .node-circle,
+  .app-shell .hiw-section .node-num,
+  .app-shell .hiw-section .node-label,
+  .app-shell .hiw-section .pipeline-progress {
+    transition: none;
+  }
+
+  .app-shell .hiw-section .pipeline-node:hover {
+    transform: none;
+  }
+
+  .app-shell .hiw-section .showcase-stage,
+  .app-shell .hiw-section .telemetry-box {
+    animation: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .app-shell .hiw-section .pipeline-track {
+    top: 46px;
   }
 }

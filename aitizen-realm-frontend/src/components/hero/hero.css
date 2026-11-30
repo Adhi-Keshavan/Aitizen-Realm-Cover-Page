@@ -50,16 +50,20 @@
 .realm-film__menu-toggle { display: none; }
 .realm-film__mobile-menu { position: absolute; top: 70px; left: 4%; right: 4%; padding: 12px 20px; z-index: 8; border: 1px solid #a7956e75; background: #11130ff7; }
 .realm-film__mobile-menu button { display: block; width: 100%; min-height: 42px; text-align: left; }
-.realm-film__art { position: absolute; inset: 0 0 0 36%; }
+.realm-film__art { position: absolute; inset: 0 0 0 36%; transition: inset 0.85s cubic-bezier(0.16, 1, 0.3, 1); }
 .realm-film__canvas { width: 100%; height: 100%; display: block; touch-action: pan-y; }
 .realm-film__art::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, #0b0c0b80, transparent 9%), linear-gradient(0deg,#080908 0%, transparent 12%); }
 .realm-film__copy { position: absolute; left: 4.5%; top: 48%; transform: translateY(-50%); width: 32%; max-width: 680px; z-index: 2; }
 .realm-film__edition { color: var(--champagne); font: 10px/1.6 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; margin: 0 0 20px; }
+.realm-film__supporting { color: var(--paper); font: 400 clamp(16px,1.35vw,22px)/1.45 Georgia,serif; margin: 18px 0 0; }
 .realm-film__edition span { margin-left: 12px; }
 .realm-film h1 { font: 400 clamp(40px, 4.2vw, 86px)/1.02 Georgia, 'Times New Roman', serif; color: var(--paper); letter-spacing: -0.052em; text-transform: uppercase; margin: 0; }
 .realm-film__description { color: #c7c4b8; font-size: clamp(15px,1.15vw,21px); line-height: 1.52; max-width: 32ch; margin: 24px 0 30px; animation: realm-copy-in 0.22s ease-out; }
 .realm-film__main-cta { display: inline-flex; align-items: center; justify-content: space-between; gap: 28px; min-height: 48px; padding: 0 27px !important; border-radius: 2px; }
 .realm-film__main-cta span { font-size: 17px; }
+.realm-film__actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.realm-film__secondary-cta { min-height:48px !important; padding:0 20px !important; border:1px solid #cbb17e70 !important; color:#d7d0c0 !important; font:11px var(--sans) !important; letter-spacing:.12em; text-transform:uppercase; }
+.realm-film__secondary-cta:hover { border-color:var(--champagne) !important; color:var(--paper) !important; }
 .realm-film__footer { position: absolute; inset: auto 4.25% 16px; display: flex; align-items: end; justify-content: space-between; gap: 30px; z-index: 3; }
 .realm-film__chapters { display: flex; width: min(710px, 65%); }
 .realm-film__chapters button { position: relative; flex: 1; min-width: 0; border-top: 1px solid #a595735a; color: #c2bfb0; padding: 12px 4px 5px 0; font-size: 12px; letter-spacing: 0.055em; text-align: left; }
@@ -69,12 +73,14 @@
 .realm-film__chapters small { display: block; color: var(--champagne); font-size: 10px; margin-bottom: 3px; }
 .realm-film__tools { display: flex; gap: 18px; align-items: center; }
 .realm-film__tools button { font: 10px var(--sans); color: #c4c4b8; min-height: 40px; }
-.realm-film__stages { position: absolute; z-index: 1; left: 6%; right: 4%; bottom: 15%; display: flex; list-style: none; margin: 0; padding: 0; border-top: 1px solid #beab764d; }
+.realm-film__stages { position: absolute; z-index: 1; left: 6%; right: 4%; bottom: 15%; display: flex; list-style: none; margin: 0; padding: 0; border-top: 1px solid #beab764d; animation: realm-stages-in 0.45s ease-out both; }
 .realm-film__stages li { flex: 1; padding-top: 8px; text-align: center; font-size: clamp(9px, 0.9vw, 14px); }
 .realm-film__stages small { display: block; color: var(--champagne); font-size: 10px; }
 .realm-film__progress { position: absolute; z-index: 4; inset: auto 0 0; height: 2px; }
 .realm-film__progress i { display: block; height: 100%; transform-origin: left; transform: scaleX(var(--journey)); background: var(--champagne); }
 @keyframes realm-copy-in { from { opacity: .45; transform: translateY(4px); } }
+@keyframes realm-horizon-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes realm-stages-in { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes pulseDot { 0%, 100% { opacity: .4; } 50% { opacity: 1; } }
 
 @media(max-width:950px) {
@@ -91,6 +97,9 @@
   .realm-film__edition { font-size: 9px; margin-bottom: 10px; }
   .realm-film h1 { font-size: clamp(31px, min(9vw, 6.4svh), 58px); }
   .realm-film__description { font-size: 14px; line-height: 1.4; margin: 10px 0 12px; max-width: 44ch; }
+  .realm-film__supporting { font-size:14px; margin-top:8px; }
+  .realm-film__actions { gap:8px; }
+  .realm-film__secondary-cta { min-height:42px !important; }
   .realm-film__main-cta { min-height: 42px; padding: 0 19px !important; }
   .realm-film__art { position: relative; inset: auto; min-height: 0; grid-row: 3; }
   .realm-film__art::after { background: linear-gradient(0deg,#0a0b09,transparent 9%); }
@@ -113,11 +122,95 @@
 }
 .realm-film--still .realm-film__description { animation: none; }
 .realm-film__art--ribbon { isolation: isolate; }
-.realm-film__horizon { position: absolute; inset: 53% 0 auto; overflow: hidden; color: #bcb9af; font: 600 clamp(16px,2vw,34px)/1.4 var(--sans); pointer-events: none; z-index: -1; }
+.realm-film__horizon { position: absolute; inset: 53% 0 auto; overflow: hidden; color: #bcb9af; font: 600 clamp(16px,2vw,34px)/1.4 var(--sans); pointer-events: none; z-index: -1; animation: realm-horizon-in 0.55s ease-out both; }
 .realm-film__horizon span { display: block; width: max-content; transform: translateX(calc(-22% * var(--journey))); }
 .realm-film--still .realm-film__horizon span { transform: none; }
 @media (min-width: 701px) {
   .realm-film__art--ribbon { left: 0; }
   .realm-film__art--ribbon::after { background: linear-gradient(90deg,#090a09ed 0%,#090a09d9 28%,transparent 56%); }
+  .realm-film--scene-transition .realm-film__art {
+    inset: 0 0 0 var(--scene-left);
+  }
 }
 @media(prefers-reduced-motion:reduce) { .realm-film *, .realm-film *::before, .realm-film *::after { animation: none !important; transition: none !important; } }
+
+.realm-film__header,
+.realm-film__mobile-menu,
+.realm-film__copy,
+.realm-film__footer,
+.realm-film__progress {
+  transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.realm-film--model-intro .realm-film__header,
+.realm-film--model-intro .realm-film__mobile-menu,
+.realm-film--model-intro .realm-film__copy,
+.realm-film--model-intro .realm-film__footer,
+.realm-film--model-return .realm-film__header,
+.realm-film--model-return .realm-film__mobile-menu,
+.realm-film--model-return .realm-film__copy,
+.realm-film--model-return .realm-film__footer,
+.realm-film--model-return .realm-film__progress,
+.realm-film--model-intro .realm-film__progress {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0.85s;
+}
+
+.realm-film--model-intro .realm-film__art {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  animation: realm-model-arrive 1.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.realm-film--model-return .realm-film__art {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+}
+
+.realm-film--model-intro.realm-film--model-leaving .realm-film__art {
+  animation: realm-model-depart 0.9s cubic-bezier(0.45, 0, 0.55, 1) both;
+}
+
+.realm-film--opening-model-hidden:not(.realm-film--scene-transition) .realm-film__art:not(.realm-film__art--ribbon) .realm-film__canvas {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.realm-film--model-intro .realm-film__art::after,
+.realm-film--model-return .realm-film__art::after {
+  background: linear-gradient(0deg, #080908a8 0%, transparent 18%);
+}
+
+.realm-film--model-intro .realm-film__horizon,
+.realm-film--model-intro .realm-film__stages,
+.realm-film--model-return .realm-film__horizon,
+.realm-film--model-return .realm-film__stages {
+  display: none;
+}
+
+@keyframes realm-model-arrive {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes realm-model-depart {
+  to {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+
+@media (max-width: 700px) and (orientation: portrait) {
+  .realm-film--model-intro .realm-film__viewport,
+  .realm-film--model-return .realm-film__viewport {
+    display: block;
+  }
+}
